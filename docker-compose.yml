@@ -1,0 +1,26 @@
+services:
+  comfyui:
+    build: .
+    container_name: comfyui
+
+    ports:
+      - "8188:8188"
+
+    devices:
+      - /dev/kfd
+      - /dev/dri
+
+    group_add:
+      - video
+
+    ipc: host
+
+    environment:
+      - HSA_OVERRIDE_GFX_VERSION=11.0.0
+      - PYTORCH_HIP_ALLOC_CONF=max_split_size_mb:512
+
+    volumes:
+      - ./data/models:/opt/ComfyUI/models
+      - ./data/output:/opt/ComfyUI/output
+      - ./data/input:/opt/ComfyUI/input
+      - ./data/cache:/root/.cache

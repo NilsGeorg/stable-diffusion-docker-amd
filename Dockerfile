@@ -1,26 +1,10 @@
-FROM rocm/pytorch:rocm5.7_ubuntu22.04_py3.10_pytorch_2.0.1
+FROM rocm/pytorch:rocm7.2.3_ubuntu24.04_py3.12_pytorch_release_2.10.0
 
-RUN apt update && apt install -y \
-    git wget curl vim python3.10-venv ffmpeg libgl1 bc libgoogle-perftools-dev \
-    && apt clean
+RUN git clone https://github.com/comfyanonymous/ComfyUI.git /opt/ComfyUI \
+    && pip install --no-cache-dir -r /opt/ComfyUI/requirements.txt
 
-# Clone Stable Diffusion WebUI
-RUN git clone https://github.com/AUTOMATIC1111/stable-diffusion-webui /webui
-WORKDIR /webui
+RUN pip install --no-cache-dir -U --pre comfyui-manager
 
-# Preinstall venv
-RUN python3 -m venv /webui/venv && \
-    /webui/venv/bin/pip install --upgrade pip && \
-    /webui/venv/bin/pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/rocm5.7 && \
-    /webui/venv/bin/pip install -r /webui/requirements_versions.txt
-
-ENV TORCH_COMMAND="pip install torch torchvision --index-url https://download.pytorch.org/whl/rocm5.7"
-ENV COMMANDLINE_ARGS="--skip-torch-cuda-test --medvram --opt-sdp-attention --disable-nan-check --no-half-vae"
-
-# Create non-root user
-RUN useradd -m webuiuser
-RUN chown -R webuiuser:webuiuser /webui
-USER webuiuser
-
-# Entry point
-CMD ["./webui.sh"]
+WORKDIR /opt/ComfyUI
+EXPOSE 8188
+CMD ["python3", "main.py", "--listen", "0.0.0.0", "--use-pytorch-cross-attention", "--enable-manager"]
